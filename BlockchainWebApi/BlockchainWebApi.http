@@ -1,0 +1,10 @@
+@BlockchainWebApi_HostAddress = http://localhost:5236
+
+### Fetch ETH
+POST {{host}}/api/blockchain/eth/fetch
+
+### Get History
+GET {{host}}/api/blockchain/eth/history
+Accept: application/json
+
+###

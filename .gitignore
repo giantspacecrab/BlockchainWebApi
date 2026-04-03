@@ -1,0 +1,16 @@
+**/bin/
+**/obj/
+
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+logs/
+*.log
+
+*.db
+*.db-shm
+*.db-wal
+
+.vs/

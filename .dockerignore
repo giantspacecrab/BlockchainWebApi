@@ -1,0 +1,11 @@
+**/logs/
+**/bin/
+**/obj/
+
+*.db
+*.db-wal
+*.db-shm
+
+.git
+.gitignore
+.vs
