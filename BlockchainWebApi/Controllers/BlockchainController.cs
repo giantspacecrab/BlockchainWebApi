@@ -1,5 +1,6 @@
 ﻿using BlockchainWebApi.Blockchain.Commands;
 using BlockchainWebApi.Blockchain.Queries;
+using BlockchainWebApi.DTO;
 using BlockchainWebApi.Helpers;
 using Microsoft.AspNetCore.Mvc;
 
@@ -46,19 +47,31 @@ namespace BlockchainWebApi.Controllers
         /// <param name="blockchain">
         /// Blockchain name (allowed: eth, btc, btc-test3, dash, ltc)
         /// </param>
+        /// <param name="page"></param>
+        /// <param name="pageSize"></param>
         [HttpGet("{blockchain}/history")]
-        public async Task<IActionResult> GetHistory(string blockchain)
+        public async Task<IActionResult> GetHistory(string blockchain,
+            int page = 1, int pageSize = 10)
         {
             var blockchainName = blockchain.ToLower();
 
             var query = new GetBlockchainHistoryQuery
             {
-                BlockchainName = blockchainName
+                BlockchainName = blockchainName,
+                Page = page,
+                PageSize = pageSize
             };
 
             var result = await _historyHandler.Handle(query);
 
-            return Ok(result.Select(x => x.ToDto()));
+            var response = new PageResponse<BlockchainResponseDto>
+            {
+                Page = page,
+                PageSize = pageSize,
+                Data = result.Select(x => x.ToDto()).ToList()
+            };
+
+            return Ok(response);
         }
     }
 }

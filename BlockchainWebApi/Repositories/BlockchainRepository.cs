@@ -19,11 +19,14 @@ namespace BlockchainWebApi.Repositories
             await _context.SaveChangesAsync();
         }
 
-        public async Task<List<BlockchainData>> GetByBlockchainAsync(string blockchainName)
+        public async Task<List<BlockchainData>> GetByBlockchainAsync(string blockchainName,               
+            int page, int pageSize)
         {
             return await _context.BlockchainData
                 .Where(x => x.BlockchainName == blockchainName)
                 .OrderByDescending(x => x.CreatedAt)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
                 .ToListAsync();
         }
     }

@@ -11,6 +11,8 @@ namespace BlockchainWebApi.IntegrationTests.Functional
         //Replaces current db context with InMemoryDb
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
+            builder.UseEnvironment("Testing");
+
             builder.ConfigureServices(services =>
             {
                 var descriptor = services.SingleOrDefault(

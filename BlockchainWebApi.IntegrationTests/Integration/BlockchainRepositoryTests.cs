@@ -31,7 +31,7 @@ namespace BlockchainWebApi.IntegrationTests.Integration
 
             await repository.AddAsync(data);
 
-            var result = await repository.GetByBlockchainAsync("ETH");
+            var result = await repository.GetByBlockchainAsync("ETH", 1, 10);
 
             Assert.Single(result);
             Assert.Equal("ETH", result.First().BlockchainName);
@@ -60,7 +60,7 @@ namespace BlockchainWebApi.IntegrationTests.Integration
             await repository.AddAsync(older);
             await repository.AddAsync(newer);
 
-            var result = await repository.GetByBlockchainAsync("ETH");
+            var result = await repository.GetByBlockchainAsync("ETH", 1, 10);
 
             Assert.Equal(2, result.Count);
             Assert.Equal(newer.CreatedAt, result.First().CreatedAt);

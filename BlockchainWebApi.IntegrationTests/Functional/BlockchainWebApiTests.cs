@@ -4,11 +4,11 @@ using System.Net.Http.Json;
 namespace BlockchainWebApi.IntegrationTests.Functional
 {
 
-    public class BlockchainApiTests : IClassFixture<CustomWebApplicationFactory>
+    public class BlockchainWebApiTests : IClassFixture<CustomWebApplicationFactory>
     {
         private readonly HttpClient _client;
 
-        public BlockchainApiTests(CustomWebApplicationFactory factory)
+        public BlockchainWebApiTests(CustomWebApplicationFactory factory)
         {
             _client = factory.CreateClient();
         }
@@ -29,14 +29,15 @@ namespace BlockchainWebApi.IntegrationTests.Functional
         {
             await _client.PostAsync("/api/blockchain/eth/fetch", null);
 
-            var response = await _client.GetAsync("/api/blockchain/eth/history");
+            var response = await _client.GetAsync("/api/blockchain/eth/history?page=1&pageSize=10");
 
             response.EnsureSuccessStatusCode();
 
-            var data = await response.Content.ReadFromJsonAsync<List<BlockchainResponseDto>>();
+            var result = await response.Content.ReadFromJsonAsync<PageResponse<BlockchainResponseDto>>();
 
-            Assert.NotNull(data);
-            Assert.NotEmpty(data);
+            Assert.NotNull(result);
+            Assert.NotNull(result.Data);
+            Assert.NotEmpty(result.Data);
         }
 
         [Fact]

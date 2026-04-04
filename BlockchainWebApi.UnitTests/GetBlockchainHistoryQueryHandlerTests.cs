@@ -26,7 +26,7 @@ namespace BlockchainWebApi.UnitTests
             };
 
             mockRepository
-                .Setup(x => x.GetByBlockchainAsync("ETH"))
+                .Setup(x => x.GetByBlockchainAsync("ETH", 1, 10))
                 .ReturnsAsync(data);
 
             var handler = new GetBlockchainHistoryQueryHandler(
@@ -35,7 +35,9 @@ namespace BlockchainWebApi.UnitTests
 
             var result = await handler.Handle(new GetBlockchainHistoryQuery
             {
-                BlockchainName = "eth"
+                BlockchainName = "eth",
+                Page = 1,
+                PageSize = 10,
             });
 
             Assert.Equal(2, result.Count);
@@ -68,7 +70,44 @@ namespace BlockchainWebApi.UnitTests
             await Assert.ThrowsAsync<ArgumentException>(act);
 
             mockRepository.Verify(
-                x => x.GetByBlockchainAsync(It.IsAny<string>()),
+                x => x.GetByBlockchainAsync(
+                    It.IsAny<string>(), 
+                    It.IsAny<int>(),
+                    It.IsAny<int>()),
+                Times.Never);
+        }
+
+        [Fact]
+        public async Task Handle_InvalidPagination_ThrowsArgumentException()
+        {
+            var mockRepository = new Mock<IBlockchainRepository>();
+            var mockValidator = new Mock<IValidator<GetBlockchainHistoryQuery>>();
+
+            mockValidator
+                .Setup(v => v.ValidateAsync(It.IsAny<GetBlockchainHistoryQuery>(), default))
+                .ReturnsAsync(new ValidationResult(new[]
+                {
+            new ValidationFailure("Page", "Page must be greater than 0")
+                }));
+
+            var handler = new GetBlockchainHistoryQueryHandler(
+                mockRepository.Object,
+                mockValidator.Object);
+
+            var query = new GetBlockchainHistoryQuery
+            {
+                BlockchainName = "eth",
+                Page = -1,
+                PageSize = 10
+            };
+
+            await Assert.ThrowsAsync<ArgumentException>(() => handler.Handle(query));
+
+            mockRepository.Verify(
+                x => x.GetByBlockchainAsync(
+                    It.IsAny<string>(),
+                    It.IsAny<int>(),
+                    It.IsAny<int>()),
                 Times.Never);
         }
     }

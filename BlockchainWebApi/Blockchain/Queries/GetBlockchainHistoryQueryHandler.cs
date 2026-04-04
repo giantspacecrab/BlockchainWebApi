@@ -27,7 +27,8 @@ namespace BlockchainWebApi.Blockchain.Queries
                 );
             }
 
-            return await _repository.GetByBlockchainAsync(query.BlockchainName.ToUpper());
+            return await _repository.GetByBlockchainAsync(query.BlockchainName.ToUpper(),
+                query.Page, query.PageSize);
         }
     }
 }
